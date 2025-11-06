@@ -18,12 +18,12 @@ const s3 = new S3Client({
 });
 const bucketName = process.env.BUCKETNAME;
 
-export const uploadDocument = async (user: string, file: File) => {
-  const fileName = `group_${user}.${path.extname(file.name)}`;
+export const uploadDocument = async (group_name: string, file: File) => {
+  const fileName = `${group_name}${path.extname(file.name)}`;
   const uploadParams = {
     Bucket: bucketName,
     Body: new Uint8Array(await file.arrayBuffer()),
-    Key: `studentDocument/${fileName}`,
+    Key: `hackathon-submissions/${fileName}`,
     ContentType: file.type,
   } as const satisfies PutObjectCommandInput;
   await s3.send(new PutObjectCommand(uploadParams));

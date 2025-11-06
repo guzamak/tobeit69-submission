@@ -30,7 +30,6 @@ export default function Home() {
           </Link>
         </div>
       </div>
-      {/* far far aways */}
       <div className="opacity-10 pointer-events-none">
         <Particles />
       </div>

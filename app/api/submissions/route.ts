@@ -2,50 +2,101 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { uploadDocument } from "@/lib/upload";
 import serverAuth from "@/lib/serverAuth";
+import { submitSchemaNew, submitSchemaUpdate } from "@/schemas/Submit";
 
+//  can custom file size that can upload in next.config.js
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
-    const { currentUser } = await serverAuth(req);
+    const { currentUser } = await serverAuth();
+
+    const user = await prisma.user.findUnique({
+      where: { id: currentUser.id },
+      include: { group: true },
+    });
+
+    if (!user?.groupId || !user.group) {
+      return NextResponse.json(
+        { success: false, error: "ผู้ใช้ไม่มีบ้าน" },
+        { status: 400 }
+      );
+    }
+
+    const groupId = user.groupId;
+    const groupName = user.group.name;
 
     const file = formData.get("file") as File | null;
     const githubUrl = formData.get("githubUrl") as string | null;
     const diversifierRaw = formData.get("diversifier") as string | null;
+    const diversifier = diversifierRaw ? JSON.parse(diversifierRaw) : [];
 
-    const userId = currentUser?.id;
-    console.log(file, githubUrl, userId);
+    const existingSubmission = await prisma.submission.findUnique({
+      where: { groupId },
+    });
 
-    if (!file || !githubUrl || !userId) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    let validate;
+    if (existingSubmission && !file) {
+      validate = submitSchemaUpdate.safeParse({ githubUrl, diversifier });
+    } else {
+      validate = submitSchemaNew.safeParse({ file, githubUrl, diversifier });
     }
 
-    const diversifier = diversifierRaw ? JSON.parse(diversifierRaw) : null;
+    if (!validate.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: validate.error.issues?.[0]?.message || "Form validation failed",
+        },
+        { status: 400 }
+      );
+    }
 
-    const filename = await uploadDocument(userId, file);
+    const validatedData = validate.data;
+    let fileUrl = existingSubmission?.fileUrl ?? null;
 
-    const fileUrl = `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/api/uploads/${filename}`;
+    if (file) {
+      const filename = await uploadDocument(groupName, file);
+      fileUrl = `${
+        process.env.TOBEIT_URL || "https://tobeit69-main.it23.dev"
+      }/api/images/${filename}`;
+    }
 
-    // Upsert: update if a submission already exists for this user, otherwise create
-    const submission = await prisma.submission.upsert({
-      where: { userId },
-      update: {
-        fileUrl,
-        diversifier,
-        githubUrl,
-      },
-      create: {
-        fileUrl,
-        diversifier,
-        githubUrl,
-        userId,
-      },
-    });
+    if (!fileUrl) {
+      return NextResponse.json(
+        { success: false, error: "กรุณาอัปโหลดไฟล์ PDF ก่อนส่ง!" },
+        { status: 400 }
+      );
+    }
+
+    let submission;
+    if (existingSubmission) {
+      submission = await prisma.submission.update({
+        where: { groupId },
+        data: {
+          fileUrl,
+          githubUrl: validatedData.githubUrl ?? existingSubmission.githubUrl ?? null,
+          diversifier: validatedData.diversifier ?? existingSubmission.diversifier ?? [],
+        },
+      });
+    } else {
+      submission = await prisma.submission.create({
+        data: {
+          fileUrl,
+          githubUrl: validatedData.githubUrl ?? null,
+          diversifier: validatedData.diversifier ?? [],
+          group: { connect: { id: groupId } },
+        },
+      });
+    }
 
     return NextResponse.json({ success: true, submission });
   } catch (err: unknown) {
     console.error("Upload failed:", err);
     return NextResponse.json(
-      { error: "Upload failed", details: err instanceof Error ? err.message : String(err) },
+      {
+        success: false,
+        error: err instanceof Error ? err.message : String(err),
+      },
       { status: 500 }
     );
   }
@@ -54,18 +105,36 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   try {
-    const { currentUser } = await serverAuth(req);
+    const { currentUser } = await serverAuth();
 
-    const userSubmissions = await prisma.submission.findMany({
-      where: { userId: currentUser.id },
-      include: { user: true },
+    const user = await prisma.user.findUnique({
+      where: { id: currentUser.id },
+      include: {
+        group: {
+          include: { submission: true },
+        },
+      },
     });
 
-    return NextResponse.json({ submissions: userSubmissions });
+    if (!user?.group) {
+      return NextResponse.json(
+        { success: false, error: "ผู้ใช้ไม่มีบ้าน" },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      submission: user.group.submission,
+      groupName: user.group.name,
+    });
   } catch (err: unknown) {
     console.error("Failed to fetch submissions:", err);
     return NextResponse.json(
-      { error: "Failed to fetch submissions", details: err instanceof Error ? err.message : String(err) },
+      {
+        success: false,
+        error: err instanceof Error ? err.message : String(err),
+      },
       { status: 500 }
     );
   }

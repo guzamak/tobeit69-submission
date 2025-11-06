@@ -143,26 +143,27 @@ const Particles: React.FC = () => {
   }, []);
 
   return (
-    <div
-      style={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-        zIndex: 1,
-        pointerEvents: "none",
-      }}
-    >
-      <canvas
-        ref={canvasRef}
-        style={{
-          backgroundColor: "transparent",
-          width: "100%",
-          height: "100%",
-        }}
-      />
-    </div>
+  <div
+  style={{
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    width: "100%",
+    maxHeight: "100dvh",
+    height: "100%",
+    zIndex: 1,
+    pointerEvents: "none",
+  }}
+>
+  <canvas
+    ref={canvasRef}
+    style={{
+      backgroundColor: "transparent",
+      width: "100%",
+      height: "100%",
+    }}
+  />
+</div>
   );
 };
 

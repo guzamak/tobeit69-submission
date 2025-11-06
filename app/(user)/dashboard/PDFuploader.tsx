@@ -1,10 +1,9 @@
 "use client";
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useMemo } from "react";
 import { Trash2 } from "lucide-react";
 
 type PDFUploaderProps = {
   maxSizeMB?: number;
-  onUpload?: (file: File) => Promise<void>;
   onChange?: (file: File | null) => void;
   accept?: string;
   existingFileUrl?: string | null;
@@ -12,7 +11,6 @@ type PDFUploaderProps = {
 
 export default function PDFUploader({
   maxSizeMB = 10,
-  onUpload,
   onChange,
   accept = "application/pdf",
   existingFileUrl = null,
@@ -21,26 +19,18 @@ export default function PDFUploader({
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [fileName, setFileName] = useState<string | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [hasDeletedExisting, setHasDeletedExisting] = useState(false);
 
-  // If an existing file URL is provided, set its name
-  useEffect(() => {
-    if (existingFileUrl) {
-      const parts = existingFileUrl.split("/");
-      setFileName(parts[parts.length - 1]);
-      setPreviewUrl(existingFileUrl);
-    }
-  }, [existingFileUrl]);
-
-  // When a new file is uploaded, create a Blob URL
-  useEffect(() => {
-    if (file) {
-      const url = URL.createObjectURL(file);
-      setPreviewUrl(url);
-      return () => URL.revokeObjectURL(url);
-    }
+  const previewUrl = useMemo(() => {
+    if (!file) return null;
+    return URL.createObjectURL(file);
   }, [file]);
+
+  useEffect(() => {
+    return () => {
+      if (file && previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [file, previewUrl]);
 
   function readableFileSize(bytes: number) {
     if (bytes < 1024) return `${bytes} B`;
@@ -49,8 +39,13 @@ export default function PDFUploader({
   }
 
   function validateAndSet(newFile: File) {
+    if (newFile.size > maxSizeMB * 1024 * 1024) {
+      setError(`ขนาดไฟล์เกิน ${maxSizeMB} MB`);
+      return;
+    }
+    setError(null);
     setFile(newFile);
-    setFileName(newFile.name);
+    setHasDeletedExisting(false);
     onChange?.(newFile);
   }
 
@@ -70,17 +65,16 @@ export default function PDFUploader({
 
   function removeFile() {
     setFile(null);
-    setFileName(null);
     setError(null);
-    setPreviewUrl(existingFileUrl || null);
     onChange?.(null);
   }
 
   return (
     <div className="text-chart-4 font-kmitl-2020">
+      {/* Upload area */}
       <label
         htmlFor="pdf-input"
-        className={"cursor-pointer"}
+        className="cursor-pointer"
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -95,7 +89,6 @@ export default function PDFUploader({
         }}
         onDrop={handleDrop}
       >
-
         <input
           id="pdf-input"
           ref={inputRef}
@@ -104,10 +97,13 @@ export default function PDFUploader({
           className="hidden"
           onChange={handleFilesSelected}
         />
-        <div className="flex flex-col items-center gap-2 bg-chart-2 border-dashed py-10 rounded-xl border-chart-3 border">
-          
-          <p className="text-sm ">
-            ลากไฟล์มาใส่, or {""}
+        <div
+          className={`flex flex-col items-center gap-2 border-dashed py-10 rounded-xl border-chart-3 border ${
+            dragging ? "bg-chart-3/20" : "bg-chart-2"
+          }`}
+        >
+          <p className="text-sm">
+            ลากไฟล์มาใส่ หรือ{" "}
             <span className="font-medium text-blue-500/50">
               คลิกเพื่อเลือกไฟล์
             </span>
@@ -116,42 +112,56 @@ export default function PDFUploader({
         </div>
       </label>
 
-      <div className="mt-4">
-        {!file && !fileName ? (
-          <p className="text-sm text-red-500/45">No file selected</p>
-        ) : (
-          <div className="flex items-center justify-between bg-chart-2 rounded-xl border-chart-3 border gap-4 p-3 ">
+      {!hasDeletedExisting && existingFileUrl && (
+        <div className="mt-4">
+          <p className="text-sm text-chart-1 mb-1">ไฟล์ที่อัปโหลดปัจจุบัน:</p>
+          <div className="flex items-center justify-between bg-chart-2 rounded-xl border-chart-3 border gap-4 p-3">
+            <a
+              href={existingFileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm truncate hover:underline"
+            >
+              {existingFileUrl.split("/").pop()}
+            </a>
+            <span className="text-xs text-chart-1">(ไฟล์อัปโหลดปัจจุบัน)</span>
+          </div>
+        </div>
+      )}
+
+      {file && (
+        <div className="mt-4">
+          <p className="text-sm text-chart-4 mb-1">ไฟล์ใหม่</p>
+          <div className="flex items-center justify-between bg-chart-2 rounded-xl border-chart-3 border gap-4 p-3">
             <div className="min-w-0 flex flex-col">
-              {previewUrl ? (
-                <a
-                  href={previewUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm truncate hover:underline"
-                >
-                  {fileName}
-                </a>
-              ) : (
-                <p className="text-sm font-medium truncate">{fileName}</p>
-              )}
-              {file && (
-                <span className="text-xs text-chart-1">
-                  ({readableFileSize(file.size)})
-                </span>
-              )}
+              <a
+                href={previewUrl || "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm truncate hover:underline"
+              >
+                {file.name}
+              </a>
+              <span className="text-xs text-chart-1">
+                ({readableFileSize(file.size)})
+              </span>
             </div>
             <button
               type="button"
               onClick={removeFile}
               className="text-sm text-red-500/45 hover:underline cursor-pointer"
-              aria-label={`Remove ${fileName}`}
             >
               <Trash2 />
             </button>
           </div>
-        )}
-        {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
-      </div>
+        </div>
+      )}
+
+      {!file && !existingFileUrl && (
+        <p className="text-sm text-red-500/45 mt-4">ยังไม่มีไฟล์ที่เลือก</p>
+      )}
+
+      {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
     </div>
   );
 }

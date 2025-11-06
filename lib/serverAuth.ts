@@ -2,9 +2,9 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from './auth';
 import prisma from './db';
 
-const serverAuth = async (req: Request) => {
+const serverAuth = async () => {
   const session = await getServerSession(authOptions);
-  console.log(session);
+  // console.log(session);
   if (!session?.user?.username) {
     throw new Error("ยังไม่มีผู้ใช้");
   }

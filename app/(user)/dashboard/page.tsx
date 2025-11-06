@@ -5,6 +5,10 @@ import DiversifierSelect from "./DiversifierSelect";
 import { useState, useEffect } from "react";
 import Particles from "@/components/FxCanvas2";
 import UserInfo from "./UserInfo";
+import Toaster from "@/components/Toaster";
+import { toast } from "react-toastify";
+import Loading from "@/components/Loading";
+import { submitSchemaNew, submitSchemaUpdate } from "@/schemas/Submit";
 
 export default function SubmitPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -14,23 +18,29 @@ export default function SubmitPage() {
   const [existingFileUrl, setExistingFileUrl] = useState<string | null>(null);
   const [isUpdate, setIsUpdate] = useState<boolean>(false);
 
-
   useEffect(() => {
     async function loadData() {
       try {
-        const res = await fetch("/api/submissions"); 
-        if (!res.ok) throw new Error("Failed to fetch submission");
+        const res = await fetch("/api/submissions");
         const data = await res.json();
-        const submission = data.submissions?.[0];
+
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || "โหลดข้อมูลไม่สำเร็จ");
+        }
+
+        const submission = data.submission;
 
         if (submission) {
-          setGithub(submission.githubUrl);
+          setGithub(submission.githubUrl || "");
           setDiversifiers(submission.diversifier || []);
-          setExistingFileUrl(submission.fileUrl);
-          setIsUpdate(true)
+          setExistingFileUrl(submission.fileUrl || null);
+          setIsUpdate(true);
+        } else {
+          setIsUpdate(false);
         }
       } catch (err) {
-        console.error(err);
+        console.error("Load error:", err);
+        toast.error("ไม่สามารถโหลดข้อมูลได้");
       } finally {
         setLoading(false);
       }
@@ -40,21 +50,23 @@ export default function SubmitPage() {
   }, []);
 
   async function handleSubmit() {
-    if (!file && !existingFileUrl) {
-      alert("Please upload a PDF file.");
-      return;
-    }
-    if (!github) {
-      alert("Please enter a GitHub URL.");
+    const schema = existingFileUrl ? submitSchemaUpdate : submitSchemaNew;
+    const result = schema.safeParse({
+      file,
+      diversifier: diversifiers,
+      githubUrl: github,
+    });
+
+    if (!result.success) {
+      // console.log(result)
+      toast.error(result.error.issues[0].message);
       return;
     }
 
     const formData = new FormData();
-    if (file) {
-      formData.append("file", file);
-    }
+    if (file) formData.append("file", file);
     formData.append("diversifier", JSON.stringify(diversifiers));
-    formData.append("githubUrl", github);
+    if (github) formData.append("githubUrl", github);
 
     try {
       const res = await fetch("/api/submissions", {
@@ -62,47 +74,59 @@ export default function SubmitPage() {
         body: formData,
       });
 
-      if (!res.ok) throw new Error("Submission failed");
-      alert("Submitted successfully!");
+      const data = await res.json();
+
+      if (!res.ok || data.error) {
+        toast.error(data.error || "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
+        return;
+      }
+
+      toast.success("บันทึกสำเร็จ!");
+      setIsUpdate(true);
+      if (data.submission?.fileUrl) setExistingFileUrl(data.submission.fileUrl);
     } catch (err) {
       console.error(err);
-      alert("Failed to submit!");
+      toast.error("ส่งข้อมูลไม่สำเร็จ");
     }
   }
 
-  if (loading) return <p>Loading...</p>;
+  if (loading) return <Loading />;
 
   return (
     <div className="relative flex min-h-dvh w-full items-center justify-center bg-linear-to-b from-chart-1/80 to-chart-1/0 text-chart-4 font-kmitl-2020">
-      <div className="container h-full flex justify-center items-center gap-6 ">
-  
+      <Toaster />
+      <div className="container h-full flex justify-center items-center gap-6">
         <div className="flex flex-col space-y-10 items-end w-full">
-        <UserInfo/>        
-        <div className="flex flex-col space-y-10 md:space-y-0 md:flex-row md:space-x-10 w-full">
-          <div className="flex flex-col h-full space-y-6 w-full">
-          
-        <PDFUploader onChange={(f) => setFile(f)} existingFileUrl={existingFileUrl} />
-        <label className="flex flex-col gap-2">
-          <p>GitHub URL ( ไม่จำเป็น )</p>
-          <input
-            type="text"
-            value={github}
-            onChange={(e) => setGithub(e.target.value)}
-            className=" p-2 rounded-md w-full bg-chart-2  border-chart-3 border focus:ring-0 focus:outline-0"
-          />
-        </label>
-        </div>
+          <UserInfo />
+          <div className="flex flex-col space-y-10 md:space-y-0 md:flex-row md:space-x-10 w-full">
+            <div className="flex flex-col h-full space-y-6 w-full">
+              <p className="text-red-500/50">**หลังบันทึกข้อมูล ลองรีเฟรชเพื่่อเช็คข้อมูล</p>
+              <PDFUploader onChange={(f) => setFile(f)} existingFileUrl={existingFileUrl} />
+              <label className="flex flex-col gap-2">
+                <p>GitHub URL (ไม่จำเป็น)</p>
+                <input
+                  type="text"
+                  value={github}
+                  onChange={(e) => setGithub(e.target.value)}
+                  className="p-2 rounded-md w-full bg-chart-2 border-chart-3 border focus:ring-0 focus:outline-0"
+                />
+              </label>
+            </div>
 
-        <DiversifierSelect onChange={(arr) => setDiversifiers(arr)} defaultValues={diversifiers} />
-        </div>
-        <button
-          onClick={handleSubmit}
-          className="text-md flex items-center justify-center gap-3 py-2 w-48 border border-chart-3
-        transition cursor-pointer font-kmitl-2020 rounded-lg
-        font-semibold text-chart-1 bg-chart-4 hover:scale-[101%] duration-75 ease-in"
-        >
-          {!isUpdate ? "ส่งข้อมูล" : "อัปเดตข้อมูล"}
-        </button>
+            <DiversifierSelect
+              onChange={(arr) => setDiversifiers(arr)}
+              defaultValues={diversifiers}
+            />
+          </div>
+
+          <button
+            onClick={handleSubmit}
+            className="text-md flex items-center justify-center gap-3 py-2 w-48 border border-chart-3
+              transition cursor-pointer font-kmitl-2020 rounded-lg
+              font-semibold text-chart-1 bg-chart-4 hover:scale-[101%] duration-75 ease-in"
+          >
+            {!isUpdate ? "ส่งข้อมูล" : "อัปเดตข้อมูล"}
+          </button>
         </div>
       </div>
       <div className="absolute inset-0 z-0 pointer-events-none opacity-15">

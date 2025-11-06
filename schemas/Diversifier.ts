@@ -24,7 +24,8 @@ export type EasyDiversifier = (typeof easyDiversifiers)[number];
 export const mediumDiversifiers = [
   "Behavior Change",
   "อยากจะเป็นหัวแถว",
-  "Intrend Solution",
+  // ในเอกสารอันนี้มีสองที่ถามอีกที
+  // "Intrend Solution",
   "I will be rich",
   "Tone color Lover",
   "PASTEL-ism",
