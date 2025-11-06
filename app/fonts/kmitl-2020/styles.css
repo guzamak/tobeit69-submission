@@ -1,0 +1,56 @@
+/* KMITL 2020 Font Family */
+
+/* KMITL 2020 Regular */
+@font-face {
+    font-family: "KMITL 2020";
+    src: url("EOT Files/KMITL 2020 Regular.eot");
+    src: url("EOT Files/KMITL 2020 Regular.eot?#iefix")
+            format("embedded-opentype"),
+        url("WOFF2 Files/KMITL 2020 Regular.woff2") format("woff2"),
+        url("WOFF Files/KMITL 2020 Regular.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    size-adjust: 130%;
+}
+
+/* KMITL 2020 Italic */
+@font-face {
+    font-family: "KMITL 2020";
+    src: url("EOT Files/KMITL 2020 Italic.eot");
+    src: url("EOT Files/KMITL 2020 Italic.eot?#iefix")
+            format("embedded-opentype"),
+        url("WOFF2 Files/KMITL 2020 Italic.woff2") format("woff2"),
+        url("WOFF Files/KMITL 2020 Italic.woff") format("woff");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    size-adjust: 130%;
+}
+
+/* KMITL 2020 Bold */
+@font-face {
+    font-family: "KMITL 2020";
+    src: url("EOT Files/KMITL 2020 Bold.eot");
+    src: url("EOT Files/KMITL 2020 Bold.eot?#iefix") format("embedded-opentype"),
+        url("WOFF2 Files/KMITL 2020 Bold.woff2") format("woff2"),
+        url("WOFF Files/KMITL 2020 Bold.woff") format("woff");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    size-adjust: 130%;
+}
+
+/* KMITL 2020 Bold Italic */
+@font-face {
+    font-family: "KMITL 2020";
+    src: url("EOT Files/KMITL 2020 Bold Italic.eot");
+    src: url("EOT Files/KMITL 2020 Bold Italic.eot?#iefix")
+            format("embedded-opentype"),
+        url("WOFF2 Files/KMITL 2020 Bold Italic.woff2") format("woff2"),
+        url("WOFF Files/KMITL 2020 Bold Italic.woff") format("woff");
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+    size-adjust: 130%;
+}

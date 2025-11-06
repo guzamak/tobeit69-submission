@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Pirata_One } from "next/font/google";
+import "@/app/fonts/js-chusri/styles.css";
+import "@/app/fonts/kmitl-2020/styles.css";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,7 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-chart-1 overflow-x-hidden`}
       >
         {children}
       </body>
