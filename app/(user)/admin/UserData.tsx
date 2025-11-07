@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Toaster from "@/components/Toaster";
 import Loading from "@/components/Loading";
+import { Users, FileText, Github, Calendar, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
 
 type Submission = {
   id: string;
@@ -30,6 +31,7 @@ type Group = {
 export default function GroupData() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
+  const [openGroupId, setOpenGroupId] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchGroups() {
@@ -38,8 +40,7 @@ export default function GroupData() {
         const data = await res.json();
 
         if (!res.ok || !data.success) {
-          const errorMessage = data.error || "ไม่สามารถโหลดข้อมูลกลุ่มได้";
-          toast.error(errorMessage);
+          toast.error(data.error || "ไม่สามารถโหลดข้อมูลกลุ่มได้");
           return;
         }
 
@@ -55,63 +56,78 @@ export default function GroupData() {
     fetchGroups();
   }, []);
 
-    if (loading) {
-      return <Loading/>;
-    }
+  if (loading) return <Loading />;
+
+  const toggleGroup = (id: string) => {
+    setOpenGroupId(openGroupId === id ? null : id);
+  };
 
   return (
-    <div className="w-full max-w-6xl mx-auto mt-10 text-chart-4 font-kmitl-2020 py-10">
+    <div className="container text-chart-4 font-kmitl-2020 py-10 space-y-10 ">
       <Toaster />
-      <h1 className="text-3xl font-js-chusri mb-6">ข้อมูลกลุ่มทั้งหมด</h1>
+      <h1 className="text-3xl font-js-chusri">ข้อมูลกลุ่มทั้งหมด</h1>
 
-      {!loading && (
+      {groups.length === 0 ? (
+        <p className="text-center text-chart-5">ไม่มีข้อมูลกลุ่ม</p>
+      ) : (
+        <div className="flex flex-col gap-6">
+          {groups.map((group) => {
+            const isOpen = openGroupId === group.id;
+            return (
+              <div
+                key={group.id}
+                className="bg-chart-2 border border-chart-3 rounded-2xl p-6 flex flex-col space-y-4 shadow-md hover:shadow-lg transition duration-200 hover:scale-[1.01]"
+              >
+                {/* Header */}
+                <div className="flex justify-between items-center flex-wrap gap-2">
+                  <h2 className="text-2xl font-js-chusri text-chart-5">
+                    {group.name}
+                  </h2>
+                </div>
 
-      <div className="overflow-x-auto border border-chart-3 rounded-xl bg-chart-2">
-        <table className="min-w-full text-sm text-left">
-          <thead className="bg-chart-3 text-chart-1 uppercase text-xs font-semibold">
-            <tr>
-              <th className="px-4 py-3">ชื่อกลุ่ม</th>
-              <th className="px-4 py-3">สมาชิก</th>
-              <th className="px-4 py-3">วันที่สร้าง</th>
-              <th className="px-4 py-3">GitHub URL</th>
-              <th className="px-4 py-3">Diversifiers</th>
-              <th className="px-4 py-3">ไฟล์ที่ส่ง</th>
-            </tr>
-          </thead>
-          <tbody>
-            {groups.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-4 text-center text-chart-5">
-                  ไม่มีข้อมูลกลุ่ม
-                </td>
-              </tr>
-            ) : (
-              groups.map((group) => (
-                <tr
-                  key={group.id}
-                  className="border-t border-chart-3 hover:bg-chart-3/20 transition"
-                >
-                  <td className="px-4 py-3 font-medium">{group.name}</td>
-                  <td className="px-4 py-3">
+                {/* Users Dropdown */}
+                <div className="flex flex-col space-y-2">
+                  <button
+                    onClick={() => toggleGroup(group.id)}
+                    className="flex items-center justify-between w-full text-left text-chart-4 font-semibold rounded-md py-2 transition cursor-pointer"
+                  >
+                      สมาชิกในกลุ่ม
+                    {isOpen ? (
+                      <ChevronUp  className="w-4 text-chart-5" />
+                    ) : (
+                      <ChevronDown className="w-4 text-chart-5" />
+                    )}
+                  </button>
+
+                  <div
+                    className={`overflow-hidden transition-all duration-300 ${
+                      isOpen ? "max-h-96 opacity-100 mt-2" : "max-h-0 opacity-0"
+                    }`}
+                  >
                     {group.users.length > 0 ? (
-                      <ul className="list-disc list-inside space-y-1">
+                      <ul className="pl-6 list-disc space-y-1 text-chart-5">
                         {group.users.map((user) => (
                           <li key={user.id}>
                             {user.username}{" "}
-                            <span className="text-xs text-chart-5">
+                            <span className="text-xs text-chart-5/80">
                               ({user.role || "USER"})
                             </span>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      "-"
+                      <p className="text-chart-5/70 text-sm pl-6">
+                        - ไม่มีสมาชิก -
+                      </p>
                     )}
-                  </td>
-                  <td className="px-4 py-3">
-                    {new Date(group.createdAt).toLocaleDateString("th-TH")}
-                  </td>
-                  <td className="px-4 py-3">
+                  </div>
+                </div>
+
+                {/* Submission Section */}
+                <div className="border-t border-chart-3/60 pt-3 flex flex-col gap-3 text-sm">
+                  {/* GitHub */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-chart-4 font-semibold">GitHub : </span>
                     {group.submission?.githubUrl ? (
                       <a
                         href={group.submission.githubUrl}
@@ -122,45 +138,54 @@ export default function GroupData() {
                         {group.submission.githubUrl}
                       </a>
                     ) : (
-                      "-"
+                      <span className="text-chart-5/70">ไม่มี</span>
                     )}
-                  </td>
-                  <td className="px-4 py-3">
+                  </div>
+
+                  {/* Diversifiers */}
+                  <div className="flex flex-col sm:flex-row sm:items-start gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <span className="text-chart-4 font-semibold">
+                        Diversifiers :
+                      </span>
+                    </div>
                     {group.submission?.diversifier?.length ? (
                       <div className="flex flex-wrap gap-1">
                         {group.submission.diversifier.map((item, i) => (
                           <span
                             key={i}
-                            className="px-2 py-1 bg-chart-3/40 text-chart-1 text-xs rounded-md border border-chart-3/50"
+                            className="px-2 py-1 bg-chart-3/30 border border-chart-3/50 rounded-md text-xs text-chart-5"
                           >
                             {item}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      "-"
+                      <span className="text-chart-5/70">ไม่มี</span>
                     )}
-                  </td>
-                  <td className="px-4 py-3">
+                  </div>
+
+                  {/* File */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-chart-4 font-semibold">สไลด์ : </span>
                     {group.submission?.fileUrl ? (
                       <a
                         href={group.submission.fileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-green-400 hover:underline break-all"
+                        className="text-green-500/60 hover:underline"
                       >
-                        ดูไฟล์
+                        ดาวน์โหลด
                       </a>
                     ) : (
-                      "-"
+                      <span className="text-chart-5/70">ไม่มี</span>
                     )}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       )}
     </div>
   );
