@@ -41,9 +41,9 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-dvh w-full items-center justify-center bg-linear-to-b from-chart-1/80 to-chart-1/0 relative">
       <Toaster />
-      <div className="container h-full flex flex-col justify-center items-center space-y-10 relative z-10">
-        <div className="bg-chart-2 rounded-xl border border-chart-3 px-10 py-12 text-chart-4 flex flex-col justify-center items-center space-y-10 relative">
-          <div className="absolute w-96 -top-24">
+      <div className="container h-full flex flex-col justify-center items-center space-y-6 sm:space-y-8 md:space-y-10 relative z-10 px-4 sm:px-6 md:px-0">
+        <div className="bg-chart-2 rounded-xl border border-chart-3 px-6 sm:px-8 md:px-10 py-8 sm:py-10 md:py-12 text-chart-4 flex flex-col justify-center items-center space-y-6 sm:space-y-8 md:space-y-10 relative w-full max-w-sm sm:max-w-md md:max-w-lg">
+          <div className="absolute w-48 sm:w-64 md:w-80  -top-12 sm:-top-16 md:-top-20 ">
             <Image
               src={logo}
               alt="Logo"
@@ -53,10 +53,10 @@ export default function LoginPage() {
 
           <form
             onSubmit={handleSubmit}
-            className="bg-chart-2 rounded-xl w-full space-y-4"
+            className="bg-chart-2 rounded-xl w-full space-y-4 sm:space-y-5"
           >
-            <div className="flex flex-col space-y-3">
-              <label htmlFor="username" className="font-js-chusri text-xl">
+            <div className="flex flex-col space-y-2 sm:space-y-3">
+              <label htmlFor="username" className="font-js-chusri text-lg sm:text-xl">
                 Username
               </label>
               <input
@@ -64,12 +64,12 @@ export default function LoginPage() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="p-2 rounded-md w-full bg-chart-2 border border-chart-3 focus:ring-0 focus:outline-0 text-chart-5"
+                className="p-2 sm:p-3 rounded-md w-full bg-chart-2 border border-chart-3 focus:ring-0 focus:outline-0 text-chart-5 text-base sm:text-lg"
               />
             </div>
 
-            <div className="flex flex-col space-y-3">
-              <label htmlFor="password" className="font-js-chusri text-xl">
+            <div className="flex flex-col space-y-2 sm:space-y-3">
+              <label htmlFor="password" className="font-js-chusri text-lg sm:text-xl">
                 Password
               </label>
               <input
@@ -77,14 +77,14 @@ export default function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="p-2 rounded-md w-full bg-chart-2 border border-chart-3 focus:ring-0 focus:outline-0 text-chart-5"
+                className="p-2 sm:p-3 rounded-md w-full bg-chart-2 border border-chart-3 focus:ring-0 focus:outline-0 text-chart-5 text-base sm:text-lg"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="text-md flex items-center justify-center mt-5 py-2 w-96
+              className="text-sm sm:text-md md:text-lg flex items-center justify-center mt-4 sm:mt-5 py-2 sm:py-3 w-full 
               transition cursor-pointer font-kmitl-2020 rounded-lg
               font-semibold text-chart-1 bg-chart-4 hover:scale-[101%] duration-75 ease-in"
             >

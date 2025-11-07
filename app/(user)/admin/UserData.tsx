@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Toaster from "@/components/Toaster";
+import Loading from "@/components/Loading";
 
 type Submission = {
   id: string;
@@ -53,6 +54,10 @@ export default function GroupData() {
 
     fetchGroups();
   }, []);
+
+    if (loading) {
+      return <Loading/>;
+    }
 
   return (
     <div className="w-full max-w-6xl mx-auto mt-10 text-chart-4 font-kmitl-2020 py-10">

@@ -105,7 +105,7 @@ export default function PDFUploader({
           <p className="text-sm">
             ลากไฟล์มาใส่ หรือ{" "}
             <span className="font-medium text-blue-500/50">
-              คลิกเพื่อเลือกไฟล์
+              คลิกเพื่อเลือกไฟล์ (.pdf)
             </span>
           </p>
           <p className="text-xs text-chart-5">สูงสุด {maxSizeMB} MB</p>
@@ -114,7 +114,7 @@ export default function PDFUploader({
 
       {!hasDeletedExisting && existingFileUrl && (
         <div className="mt-4">
-          <p className="text-sm text-chart-1 mb-1">ไฟล์ที่อัปโหลดปัจจุบัน:</p>
+          <p className="text-sm text-chart-4 mb-1">ไฟล์ที่อัปโหลดปัจจุบัน</p>
           <div className="flex items-center justify-between bg-chart-2 rounded-xl border-chart-3 border gap-4 p-3">
             <a
               href={existingFileUrl}
