@@ -181,6 +181,17 @@ export default function GroupData() {
                       <span className="text-chart-5/70">ไม่มี</span>
                     )}
                   </div>
+                    {group.submission && (
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-chart-4 font-semibold">อัปเดตล่าสุด :</span>
+                    <span className="text-chart-5/80">
+                      {new Date(group.submission.updatedAt).toLocaleString("th-TH", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </span>
+                  </div>
+                )}
                 </div>
               </div>
             );
