@@ -5,6 +5,7 @@ import "@/app/fonts/js-chusri/styles.css";
 import "@/app/fonts/kmitl-2020/styles.css";
 import "./globals.css";
 
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -17,6 +18,9 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Tobeit69 Hackathon",
+   icons: {
+    icon: "/favicon.png",
+  },
 };
 
 export default function RootLayout({
