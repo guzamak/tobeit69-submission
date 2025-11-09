@@ -15,6 +15,7 @@ export default function SubmitPage() {
   const [github, setGithub] = useState("");
   const [diversifiers, setDiversifiers] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [existingFileUrl, setExistingFileUrl] = useState<string | null>(null);
   const [isUpdate, setIsUpdate] = useState<boolean>(false);
 
@@ -58,7 +59,6 @@ export default function SubmitPage() {
     });
 
     if (!result.success) {
-      // console.log(result)
       toast.error(result.error.issues[0].message);
       return;
     }
@@ -69,6 +69,7 @@ export default function SubmitPage() {
     if (github) formData.append("githubUrl", github);
 
     try {
+      setSubmitting(true);
       const res = await fetch("/api/submissions", {
         method: "POST",
         body: formData,
@@ -87,6 +88,8 @@ export default function SubmitPage() {
     } catch (err) {
       console.error(err);
       toast.error("ส่งข้อมูลไม่สำเร็จ");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -121,11 +124,17 @@ export default function SubmitPage() {
 
           <button
             onClick={handleSubmit}
-            className="text-md flex items-center justify-center gap-3 py-2 w-48 border border-chart-3
+            disabled={submitting} // 👈 disable while sending
+            className={`text-md flex items-center justify-center gap-3 py-2 w-48 border border-chart-3
               transition cursor-pointer font-kmitl-2020 rounded-lg
-              font-semibold text-chart-1 bg-chart-4 hover:scale-[101%] duration-75 ease-in"
+              font-semibold text-chart-1 bg-chart-4 hover:scale-[101%] duration-75 ease-in
+              ${submitting ? "opacity-60 cursor-not-allowed" : ""}`}
           >
-            {!isUpdate ? "ส่งข้อมูล" : "อัปเดตข้อมูล"}
+            {submitting
+              ? "กำลังส่งข้อมูล ..."
+              : !isUpdate
+              ? "ส่งข้อมูล"
+              : "อัปเดตข้อมูล"}
           </button>
         </div>
       </div>
