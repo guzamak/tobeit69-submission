@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import Toaster from "@/components/Toaster";
 import Loading from "@/components/Loading";
 import { Users, FileText, Github, Calendar, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
+import { warning } from "@/lib/time";
 
 type Submission = {
   id: string;
@@ -76,7 +77,7 @@ export default function GroupData() {
             return (
               <div
                 key={group.id}
-                className="bg-chart-2 border border-chart-3 rounded-2xl p-6 flex flex-col space-y-4 shadow-md hover:shadow-lg transition duration-200 hover:scale-[1.01]"
+                className={`bg-chart-2 border rounded-2xl p-6 flex flex-col space-y-4 shadow-md hover:shadow-lg transition duration-200 hover:scale-[1.01] ${Date.now() >= warning && !group.submission?.fileUrl ? "border-red-500" : "border-chart-3"}`}
               >
                 {/* Header */}
                 <div className="flex justify-between items-center flex-wrap gap-2">

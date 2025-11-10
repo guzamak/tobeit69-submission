@@ -9,6 +9,7 @@ import Toaster from "@/components/Toaster";
 import { toast } from "react-toastify";
 import Loading from "@/components/Loading";
 import { submitSchemaNew, submitSchemaUpdate } from "@/schemas/Submit";
+import { useCountDown } from "@/hooks/useCountDown";
 
 export default function SubmitPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -18,6 +19,7 @@ export default function SubmitPage() {
   const [submitting, setSubmitting] = useState(false);
   const [existingFileUrl, setExistingFileUrl] = useState<string | null>(null);
   const [isUpdate, setIsUpdate] = useState<boolean>(false);
+  const { days, hours, minutes, seconds } = useCountDown();
 
   useEffect(() => {
     async function loadData() {
@@ -104,6 +106,9 @@ export default function SubmitPage() {
           <div className="flex flex-col space-y-10 md:space-y-0 md:flex-row md:space-x-10 w-full">
             <div className="flex flex-col h-full space-y-6 w-full">
               <p className="text-red-500/50">**หลังบันทึกข้อมูล ลองรีเฟรชเพื่่อเช็คข้อมูล</p>
+              <p className="font-js-chusri">
+                  เหลือเวลา : {days} วัน {hours} ชั่วโมง {minutes} นาที {seconds} วินาที
+              </p>
               <PDFUploader onChange={(f) => setFile(f)} existingFileUrl={existingFileUrl} />
               <label className="flex flex-col gap-2">
                 <p>GitHub URL (ไม่จำเป็น)</p>

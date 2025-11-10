@@ -3,9 +3,16 @@ import prisma from "@/lib/db";
 import { uploadDocument } from "@/lib/upload";
 import serverAuth from "@/lib/serverAuth";
 import { submitSchemaNew, submitSchemaUpdate } from "@/schemas/Submit";
+import { isEndofSubmission } from "@/lib/time";
 
 //  can custom file size that can upload in next.config.js
 export async function POST(req: NextRequest) {
+  if ( isEndofSubmission() ) {
+     return NextResponse.json(
+        { success: false, error: "หมดเวลาสำหรับส่งสไลด์" },
+        { status: 400 }
+      );
+  }
   try {
     const formData = await req.formData();
     const { currentUser } = await serverAuth();
