@@ -63,6 +63,7 @@ export async function POST(req: NextRequest) {
 
     if (file) {
       const filename = await uploadDocument(groupName, file);
+      
       fileUrl = `${
         process.env.TOBEIT_URL || "https://tobeit69-main.it23.dev"
       }/api/images/${filename}`;
