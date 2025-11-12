@@ -103,7 +103,7 @@ export default function PDFUploader({
           }`}
         >
           <p className="text-sm">
-            ลากไฟล์มาใส่ หรือ{" "}
+            ลากไฟล์ หรือ{" "}
             <span className="font-medium text-blue-500/50">
               คลิกเพื่อเลือกไฟล์ (.pdf)
             </span>

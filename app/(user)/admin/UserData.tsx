@@ -3,13 +3,23 @@ import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Toaster from "@/components/Toaster";
 import Loading from "@/components/Loading";
-import { Users, FileText, Github, Calendar, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  Users,
+  FileText,
+  Github,
+  Calendar,
+  Sparkles,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import { warning } from "@/lib/time";
 
 type Submission = {
   id: string;
   fileUrl: string;
   githubUrl: string | null;
+  websiteUrl: string | null;
+  videoUrl: string | null;
   diversifier: string[];
   createdAt: string;
   updatedAt: string;
@@ -77,12 +87,20 @@ export default function GroupData() {
             return (
               <div
                 key={group.id}
-                className={`bg-chart-2 border rounded-2xl p-6 flex flex-col space-y-4 shadow-md hover:shadow-lg transition duration-200 hover:scale-[1.01] ${Date.now() >= warning && !group.submission?.fileUrl ? "border-red-500" : "border-chart-3"}`}
+                className={`bg-chart-2 border rounded-2xl p-6 flex flex-col space-y-4 shadow-md hover:shadow-lg transition duration-200 hover:scale-[1.01] ${
+                  (Date.now() >= warning && !group.submission) ||
+                  (group.submission &&
+                    new Date(group.submission.updatedAt).getTime() >= warning)
+                    ? "border-red-500"
+                    : "border-chart-3"
+                }`}
               >
                 {/* Header */}
                 <div className="flex justify-between items-center flex-wrap gap-2">
                   <h2 className="text-2xl font-js-chusri text-chart-5">
-                    {group.name}
+                    {group.name} {                  ((Date.now() >= warning && !group.submission) ||
+                  (group.submission &&
+                    new Date(group.submission.updatedAt).getTime() >= warning) )&& "ส่งหรืออัปเดตข้อมูลล่าช้า"}
                   </h2>
                 </div>
 
@@ -92,9 +110,9 @@ export default function GroupData() {
                     onClick={() => toggleGroup(group.id)}
                     className="flex items-center justify-between w-full text-left text-chart-4 font-semibold rounded-md py-2 transition cursor-pointer"
                   >
-                      สมาชิกในกลุ่ม
+                    สมาชิกในกลุ่ม
                     {isOpen ? (
-                      <ChevronUp  className="w-4 text-chart-5" />
+                      <ChevronUp className="w-4 text-chart-5" />
                     ) : (
                       <ChevronDown className="w-4 text-chart-5" />
                     )}
@@ -128,7 +146,9 @@ export default function GroupData() {
                 <div className="border-t border-chart-3/60 pt-3 flex flex-col gap-3 text-sm">
                   {/* GitHub */}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-chart-4 font-semibold">GitHub : </span>
+                    <span className="text-chart-4 font-semibold">
+                      GitHub :{" "}
+                    </span>
                     {group.submission?.githubUrl ? (
                       <a
                         href={group.submission.githubUrl}
@@ -137,6 +157,42 @@ export default function GroupData() {
                         className="text-blue-400 hover:underline break-all"
                       >
                         {group.submission.githubUrl}
+                      </a>
+                    ) : (
+                      <span className="text-chart-5/70">ไม่มี</span>
+                    )}
+                  </div>
+
+                  {/* Website */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-chart-4 font-semibold">Website:</span>
+                    {group.submission?.websiteUrl ? (
+                      <a
+                        href={group.submission.websiteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-400 hover:underline break-all"
+                      >
+                        {group.submission.websiteUrl}
+                      </a>
+                    ) : (
+                      <span className="text-chart-5/70">ไม่มี</span>
+                    )}
+                  </div>
+
+                  {/* YouTube Video */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-chart-4 font-semibold">
+                      วิดีโอ YouTube:
+                    </span>
+                    {group.submission?.videoUrl ? (
+                      <a
+                        href={group.submission.videoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-red-500 hover:underline break-all"
+                      >
+                        {group.submission.videoUrl}
                       </a>
                     ) : (
                       <span className="text-chart-5/70">ไม่มี</span>
@@ -182,17 +238,22 @@ export default function GroupData() {
                       <span className="text-chart-5/70">ไม่มี</span>
                     )}
                   </div>
-                    {group.submission && (
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-chart-4 font-semibold">อัปเดตล่าสุด :</span>
-                    <span className="text-chart-5/80">
-                      {new Date(group.submission.updatedAt).toLocaleString("th-TH", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })}
-                    </span>
-                  </div>
-                )}
+                  {group.submission && (
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-chart-4 font-semibold">
+                        อัปเดตล่าสุด :
+                      </span>
+                      <span className="text-chart-5/80">
+                        {new Date(group.submission.updatedAt).toLocaleString(
+                          "th-TH",
+                          {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          }
+                        )}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             );

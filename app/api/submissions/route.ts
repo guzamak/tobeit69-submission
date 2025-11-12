@@ -7,12 +7,13 @@ import { isEndofSubmission } from "@/lib/time";
 
 //  can custom file size that can upload in next.config.js
 export async function POST(req: NextRequest) {
-  if ( isEndofSubmission() ) {
-     return NextResponse.json(
-        { success: false, error: "หมดเวลาสำหรับส่งสไลด์" },
-        { status: 400 }
-      );
+  if (isEndofSubmission()) {
+    return NextResponse.json(
+      { success: false, error: "หมดเวลาสำหรับส่งสไลด์" },
+      { status: 400 }
+    );
   }
+
   try {
     const formData = await req.formData();
     const { currentUser } = await serverAuth();
@@ -34,6 +35,8 @@ export async function POST(req: NextRequest) {
 
     const file = formData.get("file") as File | null;
     const githubUrl = formData.get("githubUrl") as string | null;
+    const websiteUrl = formData.get("websiteUrl") as string | null;
+    const videoUrl = formData.get("videoUrl") as string | null;
     const diversifierRaw = formData.get("diversifier") as string | null;
     const diversifier = diversifierRaw ? JSON.parse(diversifierRaw) : [];
 
@@ -43,9 +46,9 @@ export async function POST(req: NextRequest) {
 
     let validate;
     if (existingSubmission && !file) {
-      validate = submitSchemaUpdate.safeParse({ githubUrl, diversifier });
+      validate = submitSchemaUpdate.safeParse({ githubUrl, websiteUrl, diversifier,videoUrl });
     } else {
-      validate = submitSchemaNew.safeParse({ file, githubUrl, diversifier });
+      validate = submitSchemaNew.safeParse({ file, githubUrl, websiteUrl, diversifier,videoUrl });
     }
 
     if (!validate.success) {
@@ -63,7 +66,7 @@ export async function POST(req: NextRequest) {
 
     if (file) {
       const filename = await uploadDocument(groupName, file);
-      
+
       fileUrl = `${
         process.env.TOBEIT_URL || "https://tobeit69-main.it23.dev"
       }/api/images/${filename}`;
@@ -83,7 +86,9 @@ export async function POST(req: NextRequest) {
         data: {
           fileUrl,
           githubUrl: validatedData.githubUrl ?? existingSubmission.githubUrl ?? null,
+          websiteUrl: validatedData.websiteUrl ?? existingSubmission.websiteUrl ?? null,
           diversifier: validatedData.diversifier ?? existingSubmission.diversifier ?? [],
+          videoUrl : validatedData.videoUrl?? existingSubmission.videoUrl ?? null,
         },
       });
     } else {
@@ -91,7 +96,9 @@ export async function POST(req: NextRequest) {
         data: {
           fileUrl,
           githubUrl: validatedData.githubUrl ?? null,
+          websiteUrl: validatedData.websiteUrl ?? null,
           diversifier: validatedData.diversifier ?? [],
+          videoUrl : validatedData.videoUrl ?? null,
           group: { connect: { id: groupId } },
         },
       });

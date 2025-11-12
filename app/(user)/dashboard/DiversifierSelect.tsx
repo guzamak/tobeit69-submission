@@ -81,7 +81,7 @@ export default function DiversifierSelect({
         (ง่าย=1 คะแนน, ปานกลาง=3 คะแนน, ยาก=5 คะแนน, ยากเลือกได้สูงสุด 1 ข้อ)
       </p>
 
-      <div className="h-96 px-5 overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-chart-3 [&::-webkit-scrollbar-thumb]:rounded">
+      <div className="h-[500px] px-5 overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-chart-3 [&::-webkit-scrollbar-thumb]:rounded">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {options.map((opt) => {
             const description =

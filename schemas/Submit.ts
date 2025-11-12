@@ -19,6 +19,29 @@ const githubUrlSchema = z
     message: "GitHub URL ไม่ถูกต้อง",
   });
 
+const websiteUrlSchema = z
+  .string()
+  .optional()
+  .nullable()
+  .refine(
+    (val) =>
+      !val || /^https?:\/\/[^\s$.?#].[^\s]*$/.test(val),
+    { message: "URL เว็บไซต์ไม่ถูกต้อง" }
+  );
+
+const videoUrlSchema = z
+  .string()
+  .optional()
+  .nullable()
+  .refine(
+    (val) =>
+      !val ||
+      /^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)[\w-]+$/.test(
+        val
+      ),
+    { message: "ลิงก์ YouTube ไม่ถูกต้อง" }
+  );
+
 export const submitSchemaNew = z.object({
   file: z
     .instanceof(File, { error: "กรุณาอัปโหลดไฟล์ PDF" })
@@ -27,6 +50,10 @@ export const submitSchemaNew = z.object({
     }),
   diversifier: diversifierSchema,
   githubUrl: githubUrlSchema,
+  websiteUrl: websiteUrlSchema,
+  videoUrl: videoUrlSchema,
 });
+
+
 
 export const submitSchemaUpdate = submitSchemaNew.omit({ file: true });

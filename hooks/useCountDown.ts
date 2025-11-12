@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { deadline } from "@/lib/time";
+import { warning } from "@/lib/time";
 
 export const useCountDown = () => {
   const [timeLeft, setTimeLeft] = useState(getCountDown());
@@ -17,7 +17,7 @@ export const useCountDown = () => {
 
 export const getCountDown = () => {
   const now = Date.now();
-  const diff = deadline - now;
+  const diff = warning - now;
 
   if (diff <= 0) {
     return { days: 0, hours: 0, minutes: 0, seconds: 0 };
