@@ -18,7 +18,7 @@ export default function Home() {
           </div>
 
           <Link
-            href="https://docs.google.com/document/d/1ZwInbpk3_3V2ec8m9ZWQ-o65DdRwcnL1KUs_4KQWHjo/edit?tab=t.0"
+            href="https://drive.google.com/file/d/1x1ZsXAmjEK8u2_q5zhQI-hyaJ6sQ2sWn/view?usp=drivesdk"
             target="_blank"
             className="text-base sm:text-lg md:text-xl flex items-center justify-center gap-3 py-3 sm:py-4 md:py-5 w-64 sm:w-80 md:w-96
               transition cursor-pointer font-kmitl-2020 rounded-lg
