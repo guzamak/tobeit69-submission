@@ -1,4 +1,4 @@
-export const warning = 1763218800000;
+export const warning = 1763226000000;
 export const deadline = 1763254800000;
 
 export const getCountDownTime = () => {
