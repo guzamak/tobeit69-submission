@@ -46,16 +46,28 @@ export async function POST(req: NextRequest) {
 
     let validate;
     if (existingSubmission && !file) {
-      validate = submitSchemaUpdate.safeParse({ githubUrl, websiteUrl, diversifier,videoUrl });
+      validate = submitSchemaUpdate.safeParse({
+        githubUrl,
+        websiteUrl,
+        diversifier,
+        videoUrl,
+      });
     } else {
-      validate = submitSchemaNew.safeParse({ file, githubUrl, websiteUrl, diversifier,videoUrl });
+      validate = submitSchemaNew.safeParse({
+        file,
+        githubUrl,
+        websiteUrl,
+        diversifier,
+        videoUrl,
+      });
     }
 
     if (!validate.success) {
       return NextResponse.json(
         {
           success: false,
-          error: validate.error.issues?.[0]?.message || "Form validation failed",
+          error:
+            validate.error.issues?.[0]?.message || "Form validation failed",
         },
         { status: 400 }
       );
@@ -85,10 +97,12 @@ export async function POST(req: NextRequest) {
         where: { groupId },
         data: {
           fileUrl,
-          githubUrl: validatedData.githubUrl ?? existingSubmission.githubUrl ?? null,
-          websiteUrl: validatedData.websiteUrl ?? existingSubmission.websiteUrl ?? null,
-          diversifier: validatedData.diversifier ?? existingSubmission.diversifier ?? [],
-          videoUrl : validatedData.videoUrl?? existingSubmission.videoUrl ?? null,
+          githubUrl: validatedData.githubUrl,
+          websiteUrl: validatedData.websiteUrl,
+          diversifier:
+            validatedData.diversifier ?? existingSubmission.diversifier ?? [],
+
+          videoUrl: validatedData.videoUrl,
         },
       });
     } else {
@@ -98,7 +112,7 @@ export async function POST(req: NextRequest) {
           githubUrl: validatedData.githubUrl ?? null,
           websiteUrl: validatedData.websiteUrl ?? null,
           diversifier: validatedData.diversifier ?? [],
-          videoUrl : validatedData.videoUrl ?? null,
+          videoUrl: validatedData.videoUrl ?? null,
           group: { connect: { id: groupId } },
         },
       });
@@ -116,7 +130,6 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-
 
 export async function GET(req: NextRequest) {
   try {
